@@ -28,15 +28,16 @@ sleep 20
 # Stop mkdocs. A background job of a non-interactive shell starts with SIGINT
 # ignored, so SIGINT (kill -2) never stops it; use SIGTERM and fall back to
 # SIGKILL so this step can never hang.
-kill -TERM $PID 2>/dev/null
+kill -TERM $PID 2>/dev/null || true
 for _ in $(seq 1 15); do
     kill -0 $PID 2>/dev/null || break
     sleep 1
 done
 if kill -0 $PID 2>/dev/null; then
-    kill -KILL $PID 2>/dev/null
+    kill -KILL $PID 2>/dev/null || true
 fi
-wait $PID 2>/dev/null
+# wait returns the killed job's status (143); it must not trip set -e.
+wait $PID 2>/dev/null || true
 
 if [[ ! -z `grep "invalid url" $LOG` ]]; then
     cat $LOG
