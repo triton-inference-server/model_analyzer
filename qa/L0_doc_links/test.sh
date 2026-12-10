@@ -25,10 +25,18 @@ exec mkdocs serve -f $CONFIG > $LOG &
 PID=$!
 sleep 20
 
-until [[ (-z `pgrep mkdocs`) ]]; do
-    kill -2 $PID
-    sleep 2
+# Stop mkdocs. A background job of a non-interactive shell starts with SIGINT
+# ignored, so SIGINT (kill -2) never stops it; use SIGTERM and fall back to
+# SIGKILL so this step can never hang.
+kill -TERM $PID 2>/dev/null
+for _ in $(seq 1 15); do
+    kill -0 $PID 2>/dev/null || break
+    sleep 1
 done
+if kill -0 $PID 2>/dev/null; then
+    kill -KILL $PID 2>/dev/null
+fi
+wait $PID 2>/dev/null
 
 if [[ ! -z `grep "invalid url" $LOG` ]]; then
     cat $LOG
