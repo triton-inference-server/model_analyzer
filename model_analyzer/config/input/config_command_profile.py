@@ -105,6 +105,7 @@ from .config_union import ConfigUnion
 from .objects.config_model_profile_spec import ConfigModelProfileSpec
 from .objects.config_plot import ConfigPlot
 from .objects.config_protobuf_utils import (
+    is_protobuf_field_repeated,
     is_protobuf_type_primitive,
     protobuf_to_config_type,
 )
@@ -145,7 +146,7 @@ class ConfigCommandProfile(ConfigCommand):
             config_type = protobuf_to_config_type(field.type)
 
             # If it is a repeated field, we should use ConfigListGeneric
-            if field.label == FieldDescriptor.LABEL_REPEATED:
+            if is_protobuf_field_repeated(field):
                 config_type = ConfigListGeneric(ConfigPrimitive(config_type))
             else:
                 config_type = ConfigPrimitive(config_type)
@@ -173,7 +174,7 @@ class ConfigCommandProfile(ConfigCommand):
                     sub_field_schema[sub_field.name] = self._resolve_protobuf_field(
                         sub_field
                     )
-                if field.label == FieldDescriptor.LABEL_REPEATED:
+                if is_protobuf_field_repeated(field):
                     config_type = ConfigListGeneric(
                         ConfigObject(schema=sub_field_schema)
                     )

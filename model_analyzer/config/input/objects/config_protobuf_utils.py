@@ -19,6 +19,30 @@ from google.protobuf.descriptor import FieldDescriptor
 from model_analyzer.model_analyzer_exceptions import TritonModelAnalyzerException
 
 
+def is_protobuf_field_repeated(field):
+    """
+    Check whether the protobuf field is a repeated field.
+
+    protobuf 7.x removed ``FieldDescriptor.label``; ``is_repeated`` is available
+    from protobuf 6.31 onwards. Older releases only provide ``label``.
+
+    Parameters
+    ----------
+    field : google.protobuf.descriptor.FieldDescriptor
+        The protobuf field descriptor
+
+    Returns
+    -------
+    bool
+        True if the field is a repeated field.
+    """
+
+    is_repeated = getattr(field, "is_repeated", None)
+    if is_repeated is not None:
+        return bool(is_repeated)
+    return field.label == FieldDescriptor.LABEL_REPEATED
+
+
 def is_protobuf_type_primitive(protobuf_type):
     """
     Check whether the protobuf type is primitive (i.e. not Message).
