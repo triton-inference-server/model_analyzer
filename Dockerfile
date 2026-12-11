@@ -44,7 +44,6 @@ RUN python3 -m pip install \
         mkdocs \
         mkdocs-htmlproofer-plugin==0.10.3 \
         mypy \
-        nvidia-pyindex \
         types-protobuf \
         types-PyYAML \
         types-requests
