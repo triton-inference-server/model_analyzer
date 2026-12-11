@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 import os
+import shutil
 import tempfile
 import unittest
 from unittest.mock import MagicMock
@@ -15,6 +16,7 @@ from model_analyzer.config.generate.search_dimension import SearchDimension
 from model_analyzer.config.input.objects.config_model_profile_spec import (
     ConfigModelProfileSpec,
 )
+from model_analyzer.triton.model.model_config import ModelConfig
 
 
 class TestEnsembleComposingModelIntegration(unittest.TestCase):
@@ -26,6 +28,17 @@ class TestEnsembleComposingModelIntegration(unittest.TestCase):
     def setUp(self):
         """Create temporary model directories for testing"""
         self.temp_dir = tempfile.mkdtemp()
+
+    def tearDown(self):
+        """Remove the temp dirs and the class-level default-config cache.
+
+        ModelConfig caches configs by model name in a class attribute, so a
+        test that does not clear it leaks into whichever test module runs
+        next in the same process (e.g. test_model_manager under
+        unittest_parallel).
+        """
+        shutil.rmtree(self.temp_dir, ignore_errors=True)
+        ModelConfig._default_config_dict = {}
 
     def _create_mock_model_dir(self, model_name, supports_batching=True):
         """Helper to create a mock model directory"""

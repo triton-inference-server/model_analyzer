@@ -1,22 +1,34 @@
 #!/usr/bin/env python3
-
-# Copyright 2021-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
+# SPDX-FileCopyrightText: Copyright (c) 2021-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
 
 from google.protobuf.descriptor import FieldDescriptor
 
 from model_analyzer.model_analyzer_exceptions import TritonModelAnalyzerException
+
+
+def is_protobuf_field_repeated(field):
+    """
+    Check whether the protobuf field is a repeated field.
+
+    protobuf 7.x removed ``FieldDescriptor.label``; ``is_repeated`` is available
+    from protobuf 6.31 onwards. Older releases only provide ``label``.
+
+    Parameters
+    ----------
+    field : google.protobuf.descriptor.FieldDescriptor
+        The protobuf field descriptor
+
+    Returns
+    -------
+    bool
+        True if the field is a repeated field.
+    """
+
+    is_repeated = getattr(field, "is_repeated", None)
+    if is_repeated is not None:
+        return bool(is_repeated)
+    return field.label == FieldDescriptor.LABEL_REPEATED
 
 
 def is_protobuf_type_primitive(protobuf_type):

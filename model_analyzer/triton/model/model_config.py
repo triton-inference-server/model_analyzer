@@ -1,18 +1,6 @@
 #!/usr/bin/env python3
-
-# Copyright 2021-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
+# SPDX-FileCopyrightText: Copyright (c) 2021-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
 
 import json
 import os
@@ -21,13 +9,15 @@ from shutil import copytree
 from typing import Any, Dict, List, Optional
 
 from google.protobuf import json_format, text_format
-from google.protobuf.descriptor import FieldDescriptor
 from numba import cuda
 from tritonclient.grpc import model_config_pb2
 
 from model_analyzer.config.input.config_command_profile import ConfigCommandProfile
 from model_analyzer.config.input.objects.config_model_profile_spec import (
     ConfigModelProfileSpec,
+)
+from model_analyzer.config.input.objects.config_protobuf_utils import (
+    is_protobuf_field_repeated,
 )
 from model_analyzer.device.gpu_device import GPUDevice
 from model_analyzer.model_analyzer_exceptions import TritonModelAnalyzerException
@@ -445,10 +435,7 @@ class ModelConfig:
         """
         model_config = self._model_config
 
-        if (
-            model_config.DESCRIPTOR.fields_by_name[name].label
-            == FieldDescriptor.LABEL_REPEATED
-        ):
+        if is_protobuf_field_repeated(model_config.DESCRIPTOR.fields_by_name[name]):
             repeated_field = getattr(model_config, name)
             del repeated_field[:]
             repeated_field.extend(value)
